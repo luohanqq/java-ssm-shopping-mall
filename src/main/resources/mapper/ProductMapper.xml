@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="mapper.ProductMapper">
+
+    <!-- 7.3 二级缓存：这里加 cache -->
+    <cache/>
+
+    <select id="listByCid" resultType="entity.Product">
+        SELECT
+        product_id,
+        category_id,
+        product_name,
+        price,
+        stock,
+        image_path
+        FROM product
+        <where>
+            <if test="cid != 0">
+                category_id = #{cid}
+            </if>
+        </where>
+        ORDER BY product_id DESC
+    </select>
+
+
+</mapper>
