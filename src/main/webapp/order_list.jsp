@@ -6,64 +6,92 @@
 <head>
     <meta charset="UTF-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-    <title>我的订单</title>
+    <title>我的订单 - MALL+</title>
     <link rel="stylesheet" href="<%=request.getContextPath()%>/static/css/home.css"/>
-    <style>
-        .wrap{max-width:1000px;margin:30px auto;}
-        .card{background:#fff;border-radius:16px;padding:16px;box-shadow:0 8px 24px rgba(0,0,0,.06);margin-bottom:14px;}
-        .head{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;}
-        .muted{color:#6b7280;font-size:12px;}
-        .status{padding:6px 10px;border-radius:999px;background:#f3f4f6;font-size:12px;}
-        .items{margin-top:12px;border-top:1px solid #eee;padding-top:10px;}
-        .row{display:grid;grid-template-columns:1fr 120px 120px 120px;gap:10px;padding:8px 0;border-bottom:1px solid #f7f7f7;align-items:center;}
-        .row.head{font-weight:800;border-bottom:1px solid #eee;}
-        .price{font-weight:800;}
-        .btn{display:inline-block;margin-top:10px;padding:10px 16px;border-radius:14px;background:#111827;color:#fff;text-decoration:none;}
-    </style>
 </head>
 
 <body>
-<div class="wrap">
-    <h2>📦 我的订单</h2>
+<header class="topbar">
+    <div class="container topbar-inner">
+        <a class="brand" href="<%=request.getContextPath()%>/category">
+            <span class="brand-mark"></span>
+            <span class="brand-name">MALL+</span>
+        </a>
+        <nav class="nav">
+            <a href="<%=request.getContextPath()%>/category">首页</a>
+            <a href="<%=request.getContextPath()%>/productList?cid=0">商品</a>
+            <a href="<%=request.getContextPath()%>/member">会员</a>
+            <a href="<%=request.getContextPath()%>/cartList">购物车</a>
+            <a class="active" href="<%=request.getContextPath()%>/orderList">订单</a>
+        </nav>
+        <div class="top-actions">
+            <a class="btn btn-primary" href="<%=request.getContextPath()%>/category">继续购物</a>
+        </div>
+    </div>
+</header>
+
+<main class="container page-shell">
+    <div class="page-head">
+        <div>
+            <h1 class="page-title">我的订单</h1>
+            <div class="section-sub">查看订单金额、下单时间、状态与详细商品清单。</div>
+        </div>
+    </div>
+
+    <section class="member-band" style="margin-bottom:18px;">
+        <div>
+            <span class="eyebrow">ORDER SERVICE</span>
+            <h2>订单履约中心</h2>
+            <p style="color:rgba(255,255,255,.78);line-height:1.8;">结合订单状态、会员服务、售后保障，让订单页看起来像真实商城的用户中心。</p>
+        </div>
+        <div class="member-card">
+            <div class="member-level">VIP SUPPORT</div>
+            <p style="color:rgba(255,255,255,.78);">黑金会员享 24 小时优先客服和售后加速。</p>
+        </div>
+    </section>
 
     <c:if test="${empty orderList}">
-        <div class="card">
-            <div class="muted">暂无订单，先去购物吧～</div>
-            <a class="btn" href="<%=request.getContextPath()%>/category">去逛逛</a>
+        <div class="panel empty">
+            暂无订单记录，从精选好物开始创建第一笔订单。
+            <div style="margin-top:18px;">
+                <a class="btn btn-primary" href="<%=request.getContextPath()%>/category">去购物</a>
+            </div>
         </div>
     </c:if>
 
     <c:forEach items="${orderList}" var="o">
-        <div class="card">
-            <div class="head">
+        <article class="panel order-card">
+            <div class="order-head">
                 <div>
-                    <div><b>订单号：</b>${o.orderId}</div>
-                    <div class="muted"><b>下单时间：</b>${o.createTime}</div>
+                    <b>订单号：${o.orderId}</b>
+                    <div class="muted" style="margin-top:6px;">下单时间：${o.createTime}</div>
                 </div>
                 <div style="text-align:right;">
                     <div class="price">￥${o.totalAmount}</div>
-                    <div class="status">${o.status}</div>
+                    <span class="status">${o.status}</span>
                 </div>
             </div>
 
-            <div class="items">
-                <div class="row head">
-                    <div>商品</div><div>单价</div><div>数量</div><div>小计</div>
+            <div style="margin-top:12px;">
+                <div class="order-row head">
+                    <div>商品</div>
+                    <div>单价</div>
+                    <div>数量</div>
+                    <div>小计</div>
                 </div>
-
                 <c:forEach items="${o.items}" var="it">
-                    <div class="row">
+                    <div class="order-row">
                         <div>${it.productName}</div>
                         <div>￥${it.price}</div>
                         <div>${it.quantity}</div>
-                        <div>￥${it.price * it.quantity}</div>
+                        <div><b>￥${it.price * it.quantity}</b></div>
                     </div>
                 </c:forEach>
             </div>
-        </div>
+        </article>
     </c:forEach>
+</main>
 
-    <a class="btn" href="<%=request.getContextPath()%>/category">继续购物</a>
-</div>
+<script src="<%=request.getContextPath()%>/static/js/home.js"></script>
 </body>
 </html>

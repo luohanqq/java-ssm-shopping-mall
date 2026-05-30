@@ -23,9 +23,14 @@ public class AuthFilter implements Filter {
 
 
         // 放行：登录/注册相关 + 静态资源
-        if (uri.endsWith("login.jsp") || uri.endsWith("/login")
+        if (uri.equals(ctx + "/") || uri.endsWith("index.jsp")
+                || uri.endsWith("login.jsp") || uri.endsWith("/login")
                 || uri.endsWith("register.jsp") || uri.endsWith("/register")
+                || uri.endsWith("/category")
+                || uri.endsWith("/productList")
+                || uri.endsWith("/productDetail")
                 || uri.contains("/static/")
+                || uri.endsWith("/member")
                 || uri.contains("generateStaticProduct")
                 || uri.contains("static_product_list.html")
                 || uri.contains("/orderList")   // 顺便，订单列表一般也要登录后才能看，可不加

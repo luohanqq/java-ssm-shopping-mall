@@ -1,63 +1,39 @@
-
-
 (function () {
-    const catBtns = document.querySelectorAll('#catBar .cat');
-    const cards = document.querySelectorAll('#productGrid .card');
-    const searchInput = document.getElementById('searchInput');
+    const searchInput = document.getElementById("searchInput");
+    const cards = Array.from(document.querySelectorAll("[data-search-card]"));
 
-    function applyFilter() {
-        const key = (searchInput?.value || '').trim().toLowerCase();
-        const activeCat = document.querySelector('#catBar .cat.active')?.dataset.category || 'all';
+    if (!searchInput || cards.length === 0) return;
 
-        cards.forEach(c => {
-            const catOk = (activeCat === 'all' || c.dataset.category === activeCat);
-            const title = (c.dataset.title || '').toLowerCase();
-            const textOk = (key === '' || title.includes(key));
-            c.style.display = (catOk && textOk) ? '' : 'none';
-        });
-    }
-
-    catBtns.forEach(btn => {
-        btn.addEventListener('click', () => {
-            catBtns.forEach(b => b.classList.remove('active'));
-            btn.classList.add('active');
-            applyFilter();
+    searchInput.addEventListener("input", function () {
+        const key = this.value.trim().toLowerCase();
+        cards.forEach(function (card) {
+            const text = (card.getAttribute("data-title") || card.innerText || "").toLowerCase();
+            card.style.display = !key || text.includes(key) ? "" : "none";
         });
     });
-
-    if (searchInput) {
-        searchInput.addEventListener('input', applyFilter);
-    }
-
-
-
-
-
 })();
-/* =========================
-   Hero 右侧图片轮播
-========================= */
+
 (function () {
-    const slider = document.getElementById('heroSlider');
-    if (!slider) return;
+    const revealItems = Array.from(document.querySelectorAll(".card, .pl-card, .feature, .panel, .detail-media, .detail-info"));
 
-    const track = slider.querySelector('.hero-slider-track');
-    const imgs = slider.querySelectorAll('.hero-img');
-    const prevBtn = slider.querySelector('.prev');
-    const nextBtn = slider.querySelector('.next');
+    if (!("IntersectionObserver" in window) || revealItems.length === 0) return;
 
-    let index = 0;
-    const total = imgs.length;
-    const width = 420;
+    revealItems.forEach(function (item) {
+        item.style.opacity = "0";
+        item.style.transform = "translateY(12px)";
+    });
 
-    function go(i) {
-        index = (i + total) % total;
-        track.style.transform = `translateX(${-index * width}px)`;
-    }
+    const observer = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+            if (!entry.isIntersecting) return;
+            entry.target.style.transition = "opacity .45s ease, transform .45s ease";
+            entry.target.style.opacity = "1";
+            entry.target.style.transform = "translateY(0)";
+            observer.unobserve(entry.target);
+        });
+    }, { threshold: .12 });
 
-    prevBtn.addEventListener('click', () => go(index - 1));
-    nextBtn.addEventListener('click', () => go(index + 1));
-
-    // 自动轮播
-    setInterval(() => go(index + 1), 4000);
+    revealItems.forEach(function (item) {
+        observer.observe(item);
+    });
 })();

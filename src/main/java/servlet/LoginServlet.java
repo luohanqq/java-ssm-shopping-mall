@@ -4,10 +4,12 @@ import util.DBUtil;
 import util.MD5Util;
 
 import javax.servlet.ServletException;
+import javax.servlet.annotation.WebServlet;
 import javax.servlet.http.*;
 import java.io.IOException;
 import java.sql.*;
 
+@WebServlet("/login")
 public class LoginServlet extends HttpServlet {
 
     @Override
@@ -29,21 +31,27 @@ public class LoginServlet extends HttpServlet {
             ps.setString(1, username);
             ps.setString(2, md5Pwd);
 
-            ResultSet rs = ps.executeQuery();
-            if (rs.next()) {
-                HttpSession session = request.getSession();
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    HttpSession session = request.getSession();
+                    session.setAttribute("loginUser", rs.getString("username"));
+                    session.setAttribute("userId", rs.getInt("id"));
 
-                session.setAttribute("loginUser", rs.getString("username"));
-                session.setAttribute("userId", rs.getInt("id"));   // ★ 新增这一行
-
-                response.sendRedirect(request.getContextPath() + "/category");
-            }
-            else {
-                request.setAttribute("msg", "用户名或密码错误");
-                request.getRequestDispatcher("/category").forward(request, response);
+                    response.sendRedirect(request.getContextPath() + "/category");
+                } else {
+                    request.setAttribute("msg", "用户名或密码错误");
+                    request.getRequestDispatcher("/login.jsp").forward(request, response);
+                }
             }
         } catch (Exception e) {
             throw new ServletException(e);
         }
+    }
+
+    // 可选：GET 访问 /login 也能打开登录页
+    @Override
+    protected void doGet(HttpServletRequest request, HttpServletResponse response)
+            throws ServletException, IOException {
+        request.getRequestDispatcher("/login.jsp").forward(request, response);
     }
 }
